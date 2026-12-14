@@ -21,14 +21,107 @@
             line-height: 2;
             margin: 0;
             padding: 3rem 1.5rem;
-            display: flex;
-            justify-content: center;
         }
 
         .container {
-            max-width: 700px;
-            width: 100%;
+            width: 96%;
+            max-width: none;
+            margin: 0 auto;
         }
+
+        .poem-grid {
+            display: grid;
+            grid-template-columns: repeat(6, minmax(0, 1fr));
+            gap: 12px;
+            align-items: start;
+            margin-top: 1.8rem;
+        }
+
+        .poem-grid details {
+            box-sizing: border-box;
+            min-width: 0;
+            padding: 1rem;
+            border: none;
+            border-radius: 8px;
+            background-color: var(--hover-bg);
+        }
+
+        .poem-grid details:not([open]) {
+            aspect-ratio: 1 / 1;
+            box-sizing: border-box;
+        }
+
+        .poem-grid details[open] {
+            grid-column: 1 / -1;
+        }
+
+        /* 传统竖排：网格从右向左，卡片内部采用竖排文字。 */
+        .poem-grid.traditional {
+            direction: rtl;
+        }
+
+        .poem-grid.traditional>details {
+            direction: ltr;
+            writing-mode: vertical-rl;
+            text-orientation: mixed;
+            line-height: 2.5;
+            letter-spacing: 0.2em;
+        }
+
+        /* 现代横排：恢复从左向右的网格和横排文字。 */
+        .poem-grid.modern {
+            direction: ltr;
+        }
+
+        .poem-grid.modern>details {
+            direction: ltr;
+            writing-mode: horizontal-tb;
+            text-orientation: mixed;
+        }
+
+        /* 竖排时，各段诗句成为由右向左排列的文字列。 */
+        .poem-grid.traditional>details .content {
+            margin: 0;
+            margin-block-end: 0.6rem;
+            padding: 0.8rem 0.55rem;
+            border-radius: 6px;
+        }
+
+        .layout-switch-wrap {
+            display: flex;
+            justify-content: center;
+            margin: 1.6rem auto 0;
+        }
+
+        #layout-toggle {
+            padding: 0.55em 1.1em;
+            border: 1px solid rgba(255, 255, 255, 0.65);
+            border-radius: 5px;
+            background: transparent;
+            color: inherit;
+            font: inherit;
+            cursor: pointer;
+        }
+
+        #layout-toggle:hover {
+            background: rgba(255, 255, 255, 0.12);
+        }
+
+        #layout-toggle:focus-visible {
+            outline: 1px dashed currentColor;
+            outline-offset: 3px;
+        }
+
+        @media (max-width: 600px) {
+            .poem-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .poem-grid details[open] {
+                grid-column: auto;
+            }
+        }
+
 
         h1 {
             text-align: center;
@@ -50,6 +143,34 @@
         details {
             border-bottom: 1px solid var(--border-color);
             padding: 1rem 0;
+        }
+
+        .poem-form {
+            display: inline-block;
+            margin-left: 0.65em;
+            padding: 2px 8px;
+            border-radius: 5px;
+            background-color: #98777a;
+            color: #f1e5e5;
+            font-size: 0.89em;
+            font-weight: 400;
+            line-height: 1;
+            vertical-align: 0.02em;
+        }
+
+        /* 传统竖排 */
+        .poem-grid.traditional .poem-form {
+            margin-left: 0;
+            margin-block-end: 0.3em;
+            padding: 6px 4px;
+            line-height: 1.1;
+        }
+
+        /* 现代横排 */
+        .poem-grid.modern .poem-form {
+            margin-left: 0.65em;
+            padding: 2px 8px;
+            line-height: 1.3;
         }
 
         summary {
@@ -97,6 +218,57 @@
             border-radius: 6px;
         }
 
+        /* 传统排列：标题区占满可用宽度，主标题固定在最右侧。 */
+        .page-header.traditional {
+            box-sizing: border-box;
+            width: 100%;
+            min-height: 12rem;
+            flex-direction: row-reverse;
+            justify-content: flex-start;
+            align-items: flex-start;
+            writing-mode: horizontal-tb;
+            text-align: initial;
+        }
+
+        .page-header.traditional h1,
+        .page-header.traditional .header-subtitles h3 {
+            writing-mode: vertical-rl;
+            text-orientation: mixed;
+            letter-spacing: 0.3em;
+        }
+
+        .page-header.traditional .header-subtitles {
+            flex-direction: row-reverse;
+            align-items: flex-start;
+        }
+
+        .page-header.traditional .header-search {
+            writing-mode: horizontal-tb;
+        }
+
+        /* 现代排列：主标题、副标题和检索按钮垂直堆叠并居中。 */
+        .page-header.modern {
+            box-sizing: border-box;
+            width: 100%;
+            min-height: 0;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            writing-mode: horizontal-tb;
+            text-align: center;
+        }
+
+        .page-header.modern h1,
+        .page-header.modern .header-subtitles h3 {
+            writing-mode: horizontal-tb;
+            text-orientation: mixed;
+        }
+
+        .page-header.modern .header-subtitles {
+            flex-direction: column;
+            align-items: center;
+        }
+
         ::selection {
             background-color: #f0eaffff;
             color: #121212;
@@ -139,23 +311,29 @@
             }
         }
 
-        .subtitle #search-toggle {
+        /* 检索按钮嵌在第二条副标题的 h3 内，只改变颜色，其余排版继承 h3。 */
+        .header-subtitles #search-toggle {
+            display: inline;
             appearance: none;
             -webkit-appearance: none;
             border: 0;
             padding: 0;
             margin: 0;
             background: transparent;
-            color: inherit;
+            color: hsl(224, 100%, 92%);
             font: inherit;
             line-height: inherit;
+            letter-spacing: inherit;
+            text-align: inherit;
+            text-indent: inherit;
+            text-shadow: inherit;
+            writing-mode: inherit;
+            text-orientation: inherit;
+            vertical-align: baseline;
             cursor: pointer;
-            margin-bottom: 0rem;
-            letter-spacing: 2px;
-            color: hsl(224, 100%, 92%)
         }
 
-        .subtitle #search-toggle:focus-visible {
+        .header-subtitles #search-toggle:focus-visible {
             outline: 1px dashed currentColor;
             outline-offset: 3px;
         }
@@ -206,67 +384,87 @@
         .search-result a {
             color: inherit;
         }
+
+        /* 标题区域 */
+        .page-header {
+            display: flex;
+            box-sizing: border-box;
+            width: 100%;
+            justify-content: center;
+            align-items: center;
+            gap: 1.5rem;
+            margin: 0 auto 1.8rem;
+        }
+
+        /* 主标题 */
+        .page-header h1 {
+            margin: 0;
+        }
+
+        /* 副标题 */
+        .header-subtitles {
+            display: flex;
+            gap: 1rem;
+        }
+
+        .header-subtitles h3 {
+            margin: 0;
+        }
+
+        /* 搜索按钮 */
+        .header-search {
+            writing-mode: horizontal-tb;
+            flex: 0 0 auto;
+        }
     </style>
 </head>
 
 <body>
-    <div class="container">
+    <header class="page-header">
         <h1>後華園</h1>
 
-        <h3>且往观乎！洵訏且乐。</h3>
-        <h3 class="subtitle">
-            <button id="search-toggle" type="button" aria-expanded="false">
-                且往观乎！
-            </button>用竢后华。
-        </h3>
-
-        <div id="search-panel" hidden>
-            <input id="poem-search" type="search" placeholder="检索……" aria-label="检索">
-            <button id="search-clear" type="button">清除</button>
-            <div id="search-results" aria-live="polite"></div>
+        <div class="header-subtitles">
+            <h3>且往观乎！洵訏且乐。</h3>
+            <h3>
+                <button id="search-toggle" type="button" aria-expanded="false">且往观乎</button>！用竢后华。
+            </h3>
         </div>
+    </header>
+
+    <div id="search-panel" hidden>
+        <input id="poem-search" type="search" placeholder="检索……" aria-label="检索">
+        <button id="search-clear" type="button">清除</button>
+        <div id="search-results" aria-live="polite"></div>
+    </div>
+    <div class="poem-grid traditional" id="poem-grid">
         <details>
-            <summary>王孙</summary>
-            <div class="content">蔽芾咸阳道，飘葱过暮春。</div>
-            <div class="content">无心拨秀颖，悠尔见王孙。</div>
-            <div class="content">王孙恬然坐，髻珠结长发。</div>
-            <div class="content">苍琅九霞裙，霜雪缣帛袜。</div>
-            <div class="content">帛袜承纤腿，衷衣勒玉沟。</div>
-            <div class="content">春心方馺遝，扮作小猫羞。</div>
-            <div class="content">小猫质且妩，摇尾说清铃。</div>
-            <div class="content">勃勃忱气暖，澒若在仙庭。</div>
-            <div class="content">仙庭神人列，胜饯襄轩恢。</div>
-            <div class="content">凤音称郑卫，新酒盈醁醅。</div>
-            <div class="content">醁醅醉狸儿，力微尚啴啴。</div>
-            <div class="content">琼液侵双绺，雪胸掩半襕。</div>
-            <div class="content">襕兜艳如桃，文织红粉色。</div>
-            <div class="content">玉势空摩挲，罗襻褪体侧。</div>
-            <div class="content">体侧雪肌湿，连纽锁肤痕。</div>
-            <div class="content">热欲积惆怅，兀自引势扪。</div>
-            <div class="content">扪索从幽赜，偏睐美人来。</div>
-            <div class="content">微微翟褕裼，琰琰云裾开。</div>
-            <div class="content">开裾欣出试，屃奰直如楱。</div>
-            <div class="content">何事水晶毬？孰作铜豌豆？</div>
-            <div class="content">豌豆磨相合，五内顶不守。</div>
-            <div class="content">青丝两樛结，狂獝各呼嗾。</div>
-            <div class="content">呼由入畅时，鱼水幻海螭。</div>
-            <div class="content">坎离方切济，暴激如醒迟。</div>
-            <div class="content">迟迟平朔夜，王孙瞠恻促。</div>
-            <div class="content">凉风侵疏牖，诘我更何欲。</div>
-            <div class="content">股弁于藜床，自讟不荐淑。</div>
-            <div class="content">器尽恶所遗，残身不能沐。</div>
-            <div class="content">抬望星河净，仿佛洗天溽。</div>
-            <div class="content">鸡声空自起，尘梦逐相续。</div>
+            <summary>王孙<span class="poem-form">古风</span></summary>
+            <div class="content">蔽芾咸阳道，飘葱过暮春。无心拨秀颖，悠尔见王孙。</div>
+            <div class="content">王孙恬然坐，髻珠结长发。苍琅九霞裙，霜雪缣帛袜。</div>
+            <div class="content">帛袜承纤腿，衷衣勒玉沟。春心方馺遝，扮作小猫羞。</div>
+            <div class="content">小猫质且妩，摇尾说清铃。勃勃忱气暖，澒若在仙庭。</div>
+            <div class="content">仙庭神人列，胜饯襄轩恢。凤音称郑卫，新酒盈醁醅。</div>
+            <div class="content">醁醅醉狸儿，力微尚啴啴。琼液侵双绺，雪胸掩半襕。</div>
+            <div class="content">襕兜艳如桃，文织红粉色。玉势空摩挲，罗襻褪体侧。</div>
+            <div class="content">体侧雪肌湿，连纽锁肤痕。热欲积惆怅，兀自引势扪。</div>
+            <div class="content">扪索从幽赜，偏睐美人来。微微翟褕裼，琰琰云裾开。</div>
+            <div class="content">开裾欣出试，屃奰直如楱。何事水晶毬？孰作铜豌豆？</div>
+            <div class="content">豌豆磨相合，五内顶不守。青丝两樛结，狂獝各呼嗾。</div>
+            <div class="content">呼由入畅时，鱼水幻海螭。坎离方切济，暴激如醒迟。</div>
+            <div class="content">迟迟平朔夜，王孙瞠恻促。凉风侵疏牖，诘我更何欲。</div>
+            <div class="content">股弁于藜床，自讟不荐淑。器尽恶所遗，残身不能沐。</div>
+            <div class="content">抬望星河净，仿佛洗天溽。鸡声空自起，尘梦逐相续。</div>
         </details>
 
         <details>
-            <summary>苏幕遮·谒公乘得旧将曼刻石怀古</summary>
+            <summary>谒公乘得旧将曼刻石怀古<span class="poem-form">苏幕遮</span>
+            </summary>
             <div class="content">覆茵丘，清寂地。琢琢磨磨，石篆留时戏。并盼后来贤者至。寄梦凭陵，中野多青翠。</div>
             <div class="content">二千秋，惊倏遂。旧将安归？往事成星彗。骨肉函稠铜水腻。对籀无言，百代曾垂泪。</div>
         </details>
 
         <details>
-            <summary>高考后作</summary>
+            <summary>高考后作<span class="poem-form">七律</span></summary>
             <div class="content">未必寒窗未必休，前般滋味上山楼。</div>
             <div class="content">朝台云霭弥唐海，北地烟泓远福州。</div>
             <div class="content">才谫不曾明五典，式微何力度三秋！</div>
@@ -274,37 +472,7 @@
         </details>
 
         <details>
-            <summary>酬（网路通前昧）</summary>
-            <div class="content">网路通前昧，飞书结绮年。</div>
-            <div class="content">同筹宗悫志，远蔚尽暄妍！</div>
-        </details>
-
-        <details>
-            <summary>酬（陆海潘江供此身）</summary>
-            <div class="content">陆海潘江供此身，瓯山闽水挹精纯。</div>
-            <div class="content">诗情最喜高歌至，一旦逢春自有人。</div>
-        </details>
-
-        <details>
-            <summary>酬（卷土重来未可知）</summary>
-            <div class="content">卷土重来未可知，城头变幻大王旗。</div>
-            <div class="content">六朝门户卒何事？故国人民有所思！</div>
-        </details>
-
-        <details>
-            <summary>酬（冰团皦皦映高甍）</summary>
-            <div class="content">冰团皦皦映高甍，挺质胸中意气萌。</div>
-            <div class="content">犹是蝉鸣耸醉梦，惊鸿出照水盈盈。</div>
-        </details>
-
-        <details>
-            <summary>酬（季春雨浸欣希阔）</summary>
-            <div class="content">季春雨浸欣希阔，迩日晴归乐郁芗。</div>
-            <div class="content">麰麦含膏舒秀颖，黍禾坼土企新秧。</div>
-        </details>
-
-        <details>
-            <summary>惊闻同学早逝虽未谋面犹多感伤曾几垂泪</summary>
+            <summary>惊闻同学早逝虽未谋面犹多感伤曾几垂泪<span class="poem-form">七律</span></summary>
             <div class="content">赤焰无情凶有玆，韶华曼茂竟亡时。</div>
             <div class="content">平生素昧犹多泪，满座长喑忍远思。</div>
             <div class="content">万卷汲营悲作土，三年热烙痛成痍。</div>
@@ -312,27 +480,27 @@
         </details>
 
         <details>
-            <summary>豫州其一</summary>
+            <summary>豫州其一<span class="poem-form">七绝</span></summary>
             <div class="content">千里青黄绕涧湾，城池点缀麦畿间。</div>
             <div class="content">䚎然望断蛤灰淡，疑是低云不是山。</div>
         </details>
 
         <details>
-            <summary>豫州其二</summary>
+            <summary>豫州其二<span class="poem-form">古风</span></summary>
             <div class="content">南天别过闽山嶞，挺挏来程遥日簸。</div>
             <div class="content">耸矖高丘绝阔畴，凭云直到潼关左！</div>
         </details>
 
         <details>
-            <summary>意义不明的险韵实验</summary>
+            <summary>意义不明的险韵实验<span class="poem-form">五律</span></summary>
             <div class="content">兢兢人未歇，曶曶凌黑䬂。</div>
             <div class="content">冷气驱还家，寂意催思暍。</div>
             <div class="content">层衾体上披，冷霭窗外昒。</div>
-            <div class="content">夜半冱渐严，匆服连裤袜。</div>
+            <div class="content">夜半冱渐严，匆匆连裤袜。</div>
         </details>
 
         <details>
-            <summary>陇中秋</summary>
+            <summary>陇中秋<span class="poem-form">古风</span></summary>
             <div class="content">沟丛新鬼唱旧谣，月晴照落土中皂。</div>
             <div class="content">宅兹卧听雨声轻，抖擞将餐秋杲杲。</div>
             <div class="content">后山积露压边草，朔气堆来拜西皓。</div>
@@ -342,7 +510,7 @@
         </details>
 
         <details>
-            <summary>晚习</summary>
+            <summary>晚习<span class="poem-form">古风</span></summary>
             <div class="content">远思璇玑不澈澄，黯晦讵为星星灯。</div>
             <div class="content">匆匆行人流长巷，呼呼黠鬼楼门撞。</div>
             <div class="content">山头赫墨山君矢，残烛光下残蛾死。</div>
@@ -356,25 +524,26 @@
         </details>
 
         <details>
-            <summary>浣溪沙·病中喝不到奶茶</summary>
+            <summary>病中喝不到奶茶<span class="poem-form">浣溪沙</span></summary>
             <div class="content">记得东街暄艳天，乳轻茶沁抹浓芊，葡萄柚子小珠圆。</div>
             <div class="content">头痛托依唯抱枕，胃伤扞格有清涎。药垂腮尽独难眠。</div>
         </details>
 
         <details>
-            <summary>如梦令·五十五天在福州</summary>
-            <div class="content">梦得赫曦朋故，白玉楼中游寓。「岂复盼伊人，君见璇玑焉住？」</div>
-            <div class="content">不误，不误。胜日春桥还遇。</div>
+            <summary>五十五天在福州<span class="poem-form">如梦令</span></summary>
+            <div class="content">梦得赫曦朋故，白玉楼中游寓。</div>
+            <div class="content">「岂复盼伊人，君见璇玑焉住？」</div>
+            <div class="content">不误，不误。胜日春桥终遇。</div>
         </details>
 
         <details>
-            <summary>乙巳自寿</summary>
+            <summary>乙巳自寿<span class="poem-form">五绝</span></summary>
             <div class="content">踥蹀幽茫径，穷通我不知。</div>
             <div class="content">愆悬随赤蚪，为有梦来时。</div>
         </details>
 
         <details>
-            <summary>澎湖海战</summary>
+            <summary>澎湖海战<span class="poem-form">七律</span></summary>
             <div class="content">阴云长隙箭摩霄，锦绣神乡海内遥。</div>
             <div class="content">烈士同酬诛建虏，征人背水死中朝。</div>
             <div class="content">衣冠贯古承千代，正朔须期覆八妖。</div>
@@ -382,7 +551,7 @@
         </details>
 
         <details>
-            <summary>无所隐</summary>
+            <summary>无所隐<span class="poem-form">七律</span></summary>
             <div class="content">文章爰古恨秋风，造化清尘带砺同。</div>
             <div class="content">三击革鼗惊落叶，百年微命哭征蓬。</div>
             <div class="content">才闻戴胜催桑苎，耸见利镰收槁葱。</div>
@@ -390,7 +559,7 @@
         </details>
 
         <details>
-            <summary>少年游·为校歌作二首</summary>
+            <summary>感怀二首<span class="poem-form">古风</span></summary>
             <div class="content">雄江一道雪中开，湖镜鉴皑皑。苇苕摧折，飂飂凌迈，吾众莫徘徊。</div>
             <div class="content">冰箸先向胸中断，意气彻天埃。九域东风，上山下海，春雷满长峐。</div>
             <div class="content"> </div>
@@ -399,13 +568,13 @@
         </details>
 
         <details>
-            <summary>浪淘沙令·君臣问答</summary>
+            <summary>君臣问答<span class="poem-form">浪淘沙令</span></summary>
             <div class="content">代序大王旗。朱袖委迤，修齐空句付寒儿。锦陛成灰能复起，不损威仪。</div>
             <div class="content">黎庶乱时祺。批詈周期，共工犹可断天维。门户多年、擒硕鼠，必曝君尸。</div>
         </details>
 
         <details>
-            <summary>无题</summary>
+            <summary>无题<span class="poem-form">五律</span></summary>
             <div class="content">恶壑误华萌，摐泥岂类琤。</div>
             <div class="content">无从帏下姣，忍泣椁中卿。</div>
             <div class="content">踯躅迟鹏举，迍邅待凤鸣。</div>
@@ -413,13 +582,13 @@
         </details>
 
         <details>
-            <summary>水调歌头·杭州</summary>
+            <summary>杭州<span class="poem-form">水调歌头</span></summary>
             <div class="content">华灯上城路，翻出碧波沿。烁倏黯冉，游人三两对秋莲。一段石桥带水，默驻亭湾骑射，几处觅挥弦。本是寻常曲，何事独涟涟。</div>
             <div class="content">有啸歌，及欢会，或骋妍。湖清市暖，望断无处不青年。熙皞余杭禀气，待若之江春晓，东海作风筵！反顾雍州野。谁戍玉门边。</div>
         </details>
 
         <details>
-            <summary>中元</summary>
+            <summary>中元<span class="poem-form">古风</span></summary>
             <div class="content">西北有高楼，可以观当空月。</div>
             <div class="content">空月凌轻云，白光照幽樾；</div>
             <div class="content">草上明人影，山前托嶢屼。</div>
@@ -439,7 +608,7 @@
         </details>
 
         <details>
-            <summary>兰州</summary>
+            <summary>兰州<span class="poem-form">七律</span></summary>
             <div class="content">西渐弱水犹函夏，卷鞴三危教走马。</div>
             <div class="content">整娖衣裙带揭车，登栖陉岘留乡社。</div>
             <div class="content">祁连窗雪还疑鲛，龛谷凉沙已及踝。</div>
@@ -447,7 +616,7 @@
         </details>
 
         <details>
-            <summary>敬祝毛泽东同志诞辰一百三十一周年，步韵《七律•冬云》</summary>
+            <summary>敬祝毛泽东同志诞辰一百三十一周年，步韵《七律•冬云》<span class="poem-form">七律</span></summary>
             <div class="content">罄宇微虫匝地飞，东方雾著九苍稀。</div>
             <div class="content">冲天毒草香花斗，入海浇风暴雨吹。</div>
             <div class="content">月照清辉曾伏虎，身装飒爽要批罴。</div>
@@ -455,7 +624,7 @@
         </details>
 
         <details>
-            <summary>敬祝毛泽东同志诞辰一百三十二周年，步韵《七律•冬云》</summary>
+            <summary>敬祝毛泽东同志诞辰一百三十二周年，步韵《七律•冬云》<span class="poem-form">七律</span></summary>
             <div class="content">夜雪赓扬草上飞，神乡梦里耸依稀。</div>
             <div class="content">堪期汗册厥中秉，欲溯江天郁滃吹。</div>
             <div class="content">短树终须伏豪雨，田闾长不仰非罴。</div>
@@ -463,7 +632,7 @@
         </details>
 
         <details>
-            <summary>竿塘其一</summary>
+            <summary>竿塘其一<span class="poem-form">七律</span></summary>
             <div class="content">分江数里收暄雾，浶浪声中望不禁。</div>
             <div class="content">晚挂高风团柘举，空摩冷水浅崖阴。</div>
             <div class="content">万年岖屿涤东海，一阵偏滩违候禽。</div>
@@ -471,7 +640,7 @@
         </details>
 
         <details>
-            <summary>竿塘其二</summary>
+            <summary>竿塘其二<span class="poem-form">七律</span></summary>
             <div class="content">偃树低旗排屋杂，险坡叠径自嵯岈。</div>
             <div class="content">蒙灰遗刻芹村藓，多塉寒蔬介寿砂。</div>
             <div class="content">月下已疏遥碧汉，风间仍是旧星华。</div>
@@ -479,32 +648,32 @@
         </details>
 
         <details>
-            <summary>大寒</summary>
+            <summary>大寒<span class="poem-form">七绝</span></summary>
             <div class="content">寂寞马啣山独峙，曾经榆树兼荒垒。</div>
             <div class="content">霜清岁晚兰州河，一掬还疑瀛海水。</div>
         </details>
 
         <details>
-            <summary>春风</summary>
+            <summary>春风<span class="poem-form">七绝</span></summary>
             <div class="content">渐晚章台春凤妩，乍寒天气彩云多。</div>
             <div class="content">帝丘最是知心事，臧否皇恩有别科。</div>
         </details>
 
         <details>
-            <summary>惊蛰</summary>
+            <summary>惊蛰<span class="poem-form">七绝</span></summary>
             <div class="content">细雨黄沙相乱织，郢中不似彀中直。</div>
             <div class="content">何人梦里却邀看，应是天津桥上识。</div>
         </details>
 
         <details>
-            <summary>定西</summary>
+            <summary>定西<span class="poem-form">古风</span></summary>
             <div class="content">溶光煖气关川阳，曳木暄风定相陌。</div>
             <div class="content">野杏星点落埆山，山壁斜削如草册。</div>
             <div class="content">道有遗垣村外眠，闻说已过称钩驿。</div>
         </details>
 
         <details>
-            <summary>丙午自寿</summary>
+            <summary>丙午自寿<span class="poem-form">古风</span></summary>
             <div class="content">碧土风灯黄河月，北道珠霜素练裙。</div>
             <div class="content">峪下蜚蓬赭幕底，绵羊不刍隼干云。</div>
             <div class="content">振叶飘扑疑新沍，雪涧暝茫失已跗。</div>
@@ -514,22 +683,41 @@
         </details>
 
         <details>
-            <summary>渔家傲·记梦</summary>
+            <summary>记梦<span class="poem-form">渔家傲</span></summary>
             <div class="content">夤夜出篱迎朝未 冥知许有谢娘竢 月下穿山犹在洧 鸣鸾佩 袷裙恣动连香袂</div>
             <div class="content">颖识洵殊文阃斐 揄毫衽里猫猫睡 一觉徂时秦箫泪 终不浼 从兹枉了人间对</div>
         </details>
 
         <details>
-            <summary>临江仙·孟夏</summary>
+            <summary>孟夏<span class="poem-form">临江仙</span></summary>
             <div class="content">湖面攸溶新雨汽 路陲番檨黄青 北峰山下有时晴 年年水榭 风碎故榕庭</div>
             <div class="content">城门陌上人如织 闽江波向豗潆 徂光五里柳杨亭 中洲誇日 举目见昤昤</div>
         </details>
         <details>
-            <summary>菩萨蛮·闻乐</summary>
+            <summary>闻乐<span class="poem-form">菩萨蛮</span></summary>
             <div class="content">穷秋晚雾浓如雪，灯光树紫溶云月。丛凑座中观，弦歌十二番。</div>
             <div class="content">寒流惟去去！海县千山旅。飞落复骎骎，希君共此音。</div>
         </details>
-
+        <details>
+            <summary>立冬日<span class="poem-form">七绝</span></summary>
+            <div class="content">栘杨卸甲落华凇，残梦温房懒按钟。</div>
+            <div class="content">榆塞荒凉强对我，年年还是旧峰峰。</div>
+        </details>
+        <details>
+            <summary>大雪日登马坡<span class="poem-form">古风</span></summary>
+            <div class="content">关山雪，洒玉失边四被屑。</div>
+            <div class="content">中堆冰酪氿凝渐，逄逄霜松亭冻铁。</div>
+            <div class="content">澌流何处聿分缰，千结奚覆旄纷扬。</div>
+            <div class="content">安希游赏同云树，岂与沆茫迈参商。</div>
+            <div class="content">秦岭俄横崌崃迤，北涧已白绒花蕊。</div>
+            <div class="content">残棘折充管城书，皑褚梦溶青衣水。</div>
+        </details>
+    </div>
+    <div class="layout-switch-wrap">
+        <button id="layout-toggle" type="button" aria-controls="poem-grid" aria-label="切换为现代横排">
+            现代横排
+        </button>
+    </div>
     </div>
     <script>
         (() => {
@@ -680,6 +868,21 @@
         })();
     </script>
     <script>
+        // 每次页面加载时随机打乱诗歌卡片顺序
+        (() => {
+            const grid = document.querySelector('.poem-grid');
+            if (!grid) return;
+
+            const poems = Array.from(grid.children);
+            for (let i = poems.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [poems[i], poems[j]] = [poems[j], poems[i]];
+            }
+
+            poems.forEach(poem => grid.appendChild(poem));
+        })();
+    </script>
+    <script>
         (() => {
             const toggle = document.getElementById('search-toggle');
             const panel = document.getElementById('search-panel');
@@ -763,6 +966,42 @@
                 results.replaceChildren();
                 input.focus();
             });
+        })();
+    </script>
+    <script>
+        // 默认采用传统竖排；点击底部按钮可切换为现代横排。
+        (() => {
+            const grid = document.getElementById('poem-grid');
+            const toggle = document.getElementById('layout-toggle');
+            if (!grid || !toggle) return;
+
+            function updateButton() {
+                const traditional = grid.classList.contains('traditional');
+
+                toggle.textContent = traditional ? '现代横排' : '传统竖排';
+                toggle.setAttribute(
+                    'aria-label',
+                    traditional ? '切换为现代横排' : '切换为传统竖排'
+                );
+
+                const header = document.querySelector('.page-header');
+                if (header) {
+                    header.classList.toggle('traditional', traditional);
+                    header.classList.toggle('modern', !traditional);
+                }
+            }
+
+            toggle.addEventListener('click', () => {
+                const toModern = grid.classList.contains('traditional');
+                grid.classList.toggle('traditional', !toModern);
+                grid.classList.toggle('modern', toModern);
+                updateButton();
+            });
+
+            // 每次刷新均从传统竖排开始。
+            grid.classList.add('traditional');
+            grid.classList.remove('modern');
+            updateButton();
         })();
     </script>
 </body>
